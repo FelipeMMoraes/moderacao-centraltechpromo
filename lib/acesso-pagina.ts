@@ -29,8 +29,9 @@ function deps(): DepsAcesso {
   return { segredo: env.sessionSecret, buscarContaPorId: buscarContaDaRenderizacao };
 }
 
-function tokenAtual(): string | undefined {
-  return cookies().get(COOKIE_SESSAO)?.value;
+// Next 15+: cookies() e assincrono (no 16 o acesso sincrono foi removido).
+async function tokenAtual(): Promise<string | undefined> {
+  return (await cookies()).get(COOKIE_SESSAO)?.value;
 }
 
 function irParaLogin(caminho: string): never {
@@ -38,7 +39,7 @@ function irParaLogin(caminho: string): never {
 }
 
 export async function protegerPagina(caminho: string): Promise<Identidade> {
-  const decisao = await decidirAcesso(tokenAtual(), caminho, deps());
+  const decisao = await decidirAcesso(await tokenAtual(), caminho, deps());
   if (decisao.ok) return decisao.identidade;
   if (decisao.status === 401) irParaLogin(caminho);
   if (decisao.status === 403) redirect(rotaInicial(decisao.identidade) ?? "/");
@@ -58,7 +59,7 @@ export async function identidadeDoLayout(): Promise<Identidade> {
 export type ResultadoAcao = { ok: true; identidade: Identidade } | { ok: false; erro: string };
 
 export async function verificarAcao(area: Area): Promise<ResultadoAcao> {
-  const decisao = await decidirAcessoArea(tokenAtual(), area, deps());
+  const decisao = await decidirAcessoArea(await tokenAtual(), area, deps());
   if (decisao.ok) return { ok: true, identidade: decisao.identidade };
   return { ok: false, erro: decisao.erro || ERRO_VERIFICACAO };
 }

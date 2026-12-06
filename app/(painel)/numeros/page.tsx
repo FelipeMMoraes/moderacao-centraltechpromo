@@ -9,16 +9,17 @@ export const dynamic = "force-dynamic";
 export default async function NumerosPage({
   searchParams,
 }: {
-  searchParams: { erro?: string };
+  searchParams: Promise<{ erro?: string }>;
 }) {
   await protegerPagina("/numeros");
+  const { erro: erroDaUrl } = await searchParams;
   const { data, error } = await supabase()
     .from("wa_numeros_permitidos")
     .select("*")
     .order("criado_em", { ascending: false });
 
   const numeros = (data ?? []) as NumeroPermitido[];
-  const erro = searchParams.erro ?? error?.message;
+  const erro = erroDaUrl ?? error?.message;
 
   return (
     <Page>

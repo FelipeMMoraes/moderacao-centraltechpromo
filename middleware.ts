@@ -20,6 +20,12 @@ import { COOKIE_SESSAO, lerSessao } from "@/lib/sessao";
  *
  * Ficam de fora (matcher abaixo) as rotas com segredo proprio - webhook da uazapi
  * (WEBHOOK_SECRET) e cron (CRON_SECRET) - e o proprio login.
+ *
+ * Next 16: a convencao `middleware` esta DEPRECADA (o build avisa) em favor de
+ * `proxy.ts`, mas continua suportada. Ficamos com `middleware` de proposito: o
+ * `proxy` roda sempre em Node.js (sem opcao de edge), e o guia oficial de upgrade
+ * pede pra nao renomear as cegas um middleware edge. Migrar = renomear arquivo e
+ * funcao para `proxy` (matcher igual) e ajustar tests/areas.test.ts.
  */
 export async function middleware(request: NextRequest) {
   const caminho = request.nextUrl.pathname;

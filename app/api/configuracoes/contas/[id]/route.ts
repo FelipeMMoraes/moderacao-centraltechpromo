@@ -15,7 +15,8 @@ import { gerarHashSenha } from "@/lib/senha";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type Contexto = { params: { id: string } };
+// Next 15+: `params` chega como Promise.
+type Contexto = { params: Promise<{ id: string }> };
 
 const ERRO_NAO_ENCONTRADA = "Conta não encontrada.";
 
@@ -23,7 +24,7 @@ export async function PATCH(request: Request, { params }: Contexto) {
   const acesso = await protegerApi(request);
   if (!acesso.ok) return acesso.resposta;
 
-  const id = lerIdConta(params.id);
+  const id = lerIdConta((await params).id);
   if (id === null) return erroJson(ERRO_NAO_ENCONTRADA, 404);
 
   const pedido = validarAlteracao(await lerCorpoJson(request));
@@ -57,7 +58,7 @@ export async function DELETE(request: Request, { params }: Contexto) {
   const acesso = await protegerApi(request);
   if (!acesso.ok) return acesso.resposta;
 
-  const id = lerIdConta(params.id);
+  const id = lerIdConta((await params).id);
   if (id === null) return erroJson(ERRO_NAO_ENCONTRADA, 404);
 
   try {

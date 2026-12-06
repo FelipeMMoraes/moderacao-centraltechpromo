@@ -90,11 +90,12 @@ function LinhaLog({
 export default async function LogPage({
   searchParams,
 }: {
-  searchParams: { grupo?: string; de?: string; ate?: string; pagina?: string };
+  searchParams: Promise<{ grupo?: string; de?: string; ate?: string; pagina?: string }>;
 }) {
   await protegerPagina("/log");
-  const { grupo, de, ate } = searchParams;
-  const pagina = Math.max(0, Number(searchParams.pagina ?? 0) || 0);
+  const parametros = await searchParams;
+  const { grupo, de, ate } = parametros;
+  const pagina = Math.max(0, Number(parametros.pagina ?? 0) || 0);
 
   const db = supabase();
 

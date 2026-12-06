@@ -340,10 +340,10 @@ test("Configuracoes: qualquer conta do banco recebe 403 em todas as APIs; nada e
   assert.equal(criar.status, 403);
   const promover = await rotaConta.PATCH(
     req("/api/configuracoes/contas/1", gil, { method: "PATCH", body: JSON.stringify({ acao: "areas", areas: ["grupos"] }) }),
-    { params: { id: "1" } },
+    { params: Promise.resolve({ id: "1" }) },
   );
   assert.equal(promover.status, 403);
-  assert.equal((await rotaConta.DELETE(req("/api/configuracoes/contas/1", gil, { method: "DELETE" }), { params: { id: "1" } })).status, 403);
+  assert.equal((await rotaConta.DELETE(req("/api/configuracoes/contas/1", gil, { method: "DELETE" }), { params: Promise.resolve({ id: "1" }) })).status, 403);
 
   assert.equal(tabela.length, 1);
   assert.deepEqual(tabela[0].areas, ["numeros", "log"]);
@@ -360,7 +360,7 @@ test("desativar via API derruba a sessao na proxima requisicao; reativar nao res
 
   const desativar = await rotaConta.PATCH(
     req(`/api/configuracoes/contas/${id}`, admin, { method: "PATCH", body: JSON.stringify({ acao: "ativo", ativo: false }) }),
-    { params: { id } },
+    { params: Promise.resolve({ id }) },
   );
   assert.equal(desativar.status, 200);
   assert.equal(tabela[0].sessao_versao, 2);
@@ -369,7 +369,7 @@ test("desativar via API derruba a sessao na proxima requisicao; reativar nao res
 
   await rotaConta.PATCH(
     req(`/api/configuracoes/contas/${id}`, admin, { method: "PATCH", body: JSON.stringify({ acao: "ativo", ativo: true }) }),
-    { params: { id } },
+    { params: Promise.resolve({ id }) },
   );
   assert.equal((await listarGruposUazapi(joana)).status, 401, "cookie antigo continua morto");
   assert.ok((await entrar("joana", "senha-da-joana")).cookie, "reativada loga de novo");
@@ -385,7 +385,7 @@ test("mudar areas via API vale na proxima requisicao (tirar 'grupos' -> 403 na h
   const mudar = await json(
     await rotaConta.PATCH(
       req(`/api/configuracoes/contas/${id}`, admin, { method: "PATCH", body: JSON.stringify({ acao: "areas", areas: ["log"] }) }),
-      { params: { id } },
+      { params: Promise.resolve({ id }) },
     ),
   );
   assert.equal(mudar.status, 200);
@@ -404,20 +404,20 @@ test("trocar senha e apagar via API derrubam a sessao na hora", async () => {
 
   const curta = await rotaConta.PATCH(
     req(`/api/configuracoes/contas/${id}`, admin, { method: "PATCH", body: JSON.stringify({ acao: "senha", senha: "curta" }) }),
-    { params: { id } },
+    { params: Promise.resolve({ id }) },
   );
   assert.equal(curta.status, 400, "minimo de 8 validado no servidor");
 
   await rotaConta.PATCH(
     req(`/api/configuracoes/contas/${id}`, admin, { method: "PATCH", body: JSON.stringify({ acao: "senha", senha: "nova-senha-mia" }) }),
-    { params: { id } },
+    { params: Promise.resolve({ id }) },
   );
   assert.equal((await listarGruposUazapi(mia)).status, 401);
   assert.equal((await entrar("mia", "senha-da-mia")).cookie, null);
   const nova = (await entrar("mia", "nova-senha-mia")).cookie;
   assert.equal((await listarGruposUazapi(nova)).status, 200);
 
-  assert.equal((await rotaConta.DELETE(req(`/api/configuracoes/contas/${id}`, admin, { method: "DELETE" }), { params: { id } })).status, 200);
+  assert.equal((await rotaConta.DELETE(req(`/api/configuracoes/contas/${id}`, admin, { method: "DELETE" }), { params: Promise.resolve({ id }) })).status, 200);
   assert.equal(tabela.length, 0);
   assert.equal((await listarGruposUazapi(nova)).status, 401);
 });

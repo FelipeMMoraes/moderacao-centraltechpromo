@@ -4,11 +4,12 @@ import { NOME_MARCA } from "@/lib/marca";
 
 export const dynamic = "force-dynamic";
 
-export default function LoginPage({
+export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { erro?: string; next?: string };
+  searchParams: Promise<{ erro?: string; next?: string }>;
 }) {
+  const { erro, next } = await searchParams;
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
       <form
@@ -28,7 +29,7 @@ export default function LoginPage({
         <h1 className="text-lg font-semibold text-[#1A2233]">{NOME_MARCA}</h1>
         <p className="mt-1 text-sm text-[#6B7280]">Painel de moderação</p>
 
-        <input type="hidden" name="next" value={searchParams.next ?? ""} />
+        <input type="hidden" name="next" value={next ?? ""} />
 
         <label className="mt-4 block text-sm font-medium text-[#1A2233]" htmlFor="usuario">
           Usuário
@@ -58,9 +59,9 @@ export default function LoginPage({
           className="mt-1 w-full rounded-lg border border-[#E3E8EF] px-3 py-2 text-[#1A2233] outline-none focus:border-[#2EB7DF]"
         />
 
-        {searchParams.erro ? (
+        {erro ? (
           <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {searchParams.erro}
+            {erro}
           </p>
         ) : null}
 

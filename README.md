@@ -6,7 +6,7 @@ Painel de moderação automática de grupos de WhatsApp (via uazapi): apaga mens
 quem posta sem autorização nos grupos monitorados, registra tudo no Log e avisa por WhatsApp
 quando há ataque/rajada.
 
-Next.js 14 · Supabase (Postgres) · Vercel · uazapi.
+Next.js 16 · Supabase (Postgres) · Vercel · uazapi.
 
 ```
 WhatsApp -> uazapi -> POST /api/webhook/uazapi -> Supabase (grupo monitorado? número permitido?)

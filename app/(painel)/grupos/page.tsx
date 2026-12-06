@@ -10,16 +10,17 @@ export const dynamic = "force-dynamic";
 export default async function GruposPage({
   searchParams,
 }: {
-  searchParams: { erro?: string };
+  searchParams: Promise<{ erro?: string }>;
 }) {
   await protegerPagina("/grupos");
+  const { erro: erroDaUrl } = await searchParams;
   const { data, error } = await supabase()
     .from("wa_grupos_monitorados")
     .select("*")
     .order("criado_em", { ascending: false });
 
   const grupos = (data ?? []) as GrupoMonitorado[];
-  const erro = searchParams.erro ?? error?.message;
+  const erro = erroDaUrl ?? error?.message;
 
   return (
     <Page>
