@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Evita o zoom automatico do iOS ao focar um input (o painel e usado no celular). */
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
